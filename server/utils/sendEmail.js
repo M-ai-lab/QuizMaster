@@ -1,20 +1,21 @@
-const nodemailer = require('nodemailer');
+const { Resend } = require('resend');
 
-const transporter = nodemailer.createTransport({
-  service: 'gmail',
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS
-  }
-});
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 async function sendEmail(to, subject, html) {
-  await transporter.sendMail({
-    from: `"QuizMaster" <${process.env.EMAIL_USER}>`,
+  const { data, error } = await resend.emails.send({
+    from: 'QuizMaster <onboarding@resend.dev>',
     to,
     subject,
     html
   });
+
+  if (error) {
+    console.error('Resend email error:', error);
+    throw new Error(error.message);
+  }
+
+  return data;
 }
 
 module.exports = sendEmail;
