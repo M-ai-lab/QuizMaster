@@ -3,7 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api.js';
 import Logo from '../components/Logo.jsx';
 
-const PER_QUESTION = 30; // seconds, pooled into one timer for the whole quiz
+const PER_QUESTION = 30;
+
 const fmt = (s) => {
   const t = Math.max(s, 0);
   return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
@@ -14,9 +15,9 @@ export default function Quiz() {
   const navigate = useNavigate();
   const [questions, setQuestions] = useState([]);
   const [idx, setIdx] = useState(0);
-  const [answers, setAnswers] = useState({}); // questionId -> selected option index
-  const [marked, setMarked] = useState({}); // questionId -> true
-  const [visited, setVisited] = useState({}); // questionId -> true
+  const [answers, setAnswers] = useState({});
+  const [marked, setMarked] = useState({});
+  const [visited, setVisited] = useState({});
   const [timeLeft, setTimeLeft] = useState(null);
   const [totalTime, setTotalTime] = useState(1);
   const [error, setError] = useState('');
@@ -26,7 +27,6 @@ export default function Quiz() {
   const latest = useRef({});
   latest.current = { questions, answers, submitting };
 
-  // Load questions
   useEffect(() => {
     api(`/quiz/${encodeURIComponent(category)}/questions`)
       .then((d) => {
@@ -40,14 +40,12 @@ export default function Quiz() {
       .catch((e) => setError(e.message));
   }, [category]);
 
-  // One countdown for the whole quiz
   useEffect(() => {
     if (!questions.length) return;
     const t = setInterval(() => setTimeLeft((s) => s - 1), 1000);
     return () => clearInterval(t);
   }, [questions.length]);
 
-  // Auto-submit when time is up
   useEffect(() => {
     if (timeLeft !== null && timeLeft <= 0) submit();
     // eslint-disable-next-line
@@ -58,13 +56,20 @@ export default function Quiz() {
     if (submitting || !questions.length) return;
     setSubmitting(true);
     setSubmitError('');
+
     try {
-      const payload = questions.map((q) => ({ questionId: q._id, selected: answers[q._id] ?? null }));
+      const payload = questions.map((q) => ({
+        questionId: q._id,
+        selected: answers[q._id] ?? null
+      }));
+
       const timeTaken = Math.round((Date.now() - startedAt.current) / 1000);
+
       const result = await api(`/quiz/${encodeURIComponent(category)}/submit`, {
         method: 'POST',
         body: { answers: payload, timeTaken },
       });
+
       navigate(`/result/${result.id}`, { state: result, replace: true });
     } catch (e) {
       setSubmitError(e.message);
@@ -77,11 +82,14 @@ export default function Quiz() {
     const msg = left
       ? `You have ${left} unanswered question${left > 1 ? 's' : ''}. Submit anyway?`
       : 'Submit your quiz now?';
+
     if (window.confirm(msg)) submit();
   };
 
   const exit = () => {
-    if (window.confirm('Exit this quiz? Your progress will not be saved.')) navigate('/categories');
+    if (window.confirm('Exit this quiz? Your progress will not be saved.')) {
+      navigate('/categories');
+    }
   };
 
   const go = (i) => {
@@ -94,11 +102,14 @@ export default function Quiz() {
       <div className="center-screen">
         <div className="card pad">
           <div className="error">{error}</div>
-          <button className="btn btn-primary" onClick={() => navigate('/categories')}>Back to categories</button>
+          <button className="btn btn-primary" onClick={() => navigate('/categories')}>
+            Back to categories
+          </button>
         </div>
       </div>
     );
   }
+
   if (!questions.length) return <div className="center-screen">Loading quiz…</div>;
 
   const q = questions[idx];
@@ -107,7 +118,9 @@ export default function Quiz() {
 
   const answeredCount = questions.filter(isAnswered).length;
   const markedCount = questions.filter((x) => marked[x._id]).length;
-  const notAnsweredCount = questions.filter((x) => visited[x._id] && !isAnswered(x) && !marked[x._id]).length;
+  const notAnsweredCount = questions.filter(
+    (x) => visited[x._id] && !isAnswered(x) && !marked[x._id]
+  ).length;
   const notVisitedCount = questions.filter((x) => !visited[x._id]).length;
 
   const statusClass = (x) => {
@@ -119,12 +132,14 @@ export default function Quiz() {
   };
 
   const pick = (i) => setAnswers((a) => ({ ...a, [q._id]: i }));
+
   const clear = () =>
     setAnswers((a) => {
       const n = { ...a };
       delete n[q._id];
       return n;
     });
+
   const toggleMark = () => setMarked((m) => ({ ...m, [q._id]: !m[q._id] }));
 
   return (
@@ -144,15 +159,25 @@ export default function Quiz() {
                 <br />
                 <strong className="cat-name">{category}</strong>
               </div>
-              <span className={`timer ${timeLeft <= 60 ? 'low' : ''}`}>{fmt(timeLeft)} left</span>
+
+              <span className={`timer ${timeLeft <= 60 ? 'low' : ''}`}>
+                {fmt(timeLeft)} left
+              </span>
             </div>
-            <div className="timebar"><span style={{ width: `${(Math.max(timeLeft, 0) / totalTime) * 100}%` }} /></div>
+
+            <div className="timebar">
+              <span style={{ width: `${(Math.max(timeLeft, 0) / totalTime) * 100}%` }} />
+            </div>
 
             <h2 className="question">{q.text}</h2>
 
             <div className="options">
               {q.options.map((opt, i) => (
-                <button key={i} className={`option ${answers[q._id] === i ? 'picked' : ''}`} onClick={() => pick(i)}>
+                <button
+                  key={i}
+                  className={`option ${answers[q._id] === i ? 'picked' : ''}`}
+                  onClick={() => pick(i)}
+                >
                   <span className="letter">{'ABCD'[i]}</span>
                   {opt}
                 </button>
@@ -160,31 +185,76 @@ export default function Quiz() {
             </div>
 
             <div className="quiz-actions">
-              <button className="btn btn-outline inline" onClick={() => go(idx - 1)} disabled={idx === 0}>← Previous</button>
-              <button className={`btn btn-review inline ${marked[q._id] ? 'on' : ''}`} onClick={toggleMark}>
+
+              <button
+                className="btn btn-outline inline"
+                onClick={() => go(idx - 1)}
+                disabled={idx === 0}
+                style={{
+                  color: '#222222',
+                  fontWeight: '700'
+                }}
+              >
+                Previous
+              </button>
+
+              <button
+                className={`btn btn-review inline ${marked[q._id] ? 'on' : ''}`}
+                onClick={toggleMark}
+              >
                 {marked[q._id] ? 'Unmark review' : 'Mark for review'}
               </button>
-              <button className="link-btn" onClick={clear} disabled={!isAnswered(q)}>Clear answer</button>
+
+              <button
+                className="link-btn clear-answer-btn"
+                onClick={clear}
+                disabled={!isAnswered(q)}
+                style={{
+                  color: '#222222',
+                  fontWeight: '700',
+                  border: '1px solid #d2d2d2',
+                  borderRadius: '8px',
+                  padding: '12px 16px',
+                  background: 'transparent'
+                }}
+              >
+                Clear answer
+              </button>
+
               <span className="spacer" />
+
               {isLast ? (
-                <button className="btn btn-primary inline" onClick={confirmSubmit} disabled={submitting}>
+                <button
+                  className="btn btn-primary inline"
+                  onClick={confirmSubmit}
+                  disabled={submitting}
+                >
                   {submitting ? 'Saving…' : 'Submit quiz'}
                 </button>
               ) : (
-                <button className="btn btn-primary inline" onClick={() => go(idx + 1)}>Next →</button>
+                <button
+                  className="btn btn-primary inline"
+                  onClick={() => go(idx + 1)}
+                >
+                  Next
+                </button>
               )}
+
             </div>
+
             {submitError && <div className="error">{submitError}</div>}
           </section>
 
           <aside className="card palette">
             <h3>Question navigator</h3>
+
             <div className="legend">
               <span><i className="dot d-answered" />Answered ({answeredCount})</span>
               <span><i className="dot d-unanswered" />Not answered ({notAnsweredCount})</span>
               <span><i className="dot d-marked" />For review ({markedCount})</span>
               <span><i className="dot d-new" />Not visited ({notVisitedCount})</span>
             </div>
+
             <div className="q-grid">
               {questions.map((x, i) => (
                 <button
@@ -197,7 +267,12 @@ export default function Quiz() {
                 </button>
               ))}
             </div>
-            <button className="btn btn-primary submit-all" onClick={confirmSubmit} disabled={submitting}>
+
+            <button
+              className="btn btn-primary submit-all"
+              onClick={confirmSubmit}
+              disabled={submitting}
+            >
               {submitting ? 'Saving…' : 'Submit quiz'}
             </button>
           </aside>

@@ -9,6 +9,8 @@ import Quiz from './pages/Quiz.jsx';
 import Result from './pages/Result.jsx';
 import History from './pages/History.jsx';
 import Leaderboard from './pages/Leaderboard.jsx';
+import ForgotPassword from './pages/ForgotPassword.jsx';
+import ResetPassword from './pages/ResetPassword.jsx';
 
 function Protected() {
   const { user, loading } = useAuth();
@@ -39,6 +41,10 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
       </Route>
+
+      {/* Password recovery routes */}
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
 
       <Route element={<Protected />}>
         <Route element={<WithNavbar />}>

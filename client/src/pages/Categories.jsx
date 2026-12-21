@@ -42,7 +42,7 @@ export default function Categories() {
             <span className={`cat-icon tone-${i % 4}`}>{c.name[0]}</span>
             <strong>{c.name}</strong>
             <span className="muted small">{c.questions} questions · 30 sec each</span>
-            <span className="cat-start">Start quiz →</span>
+            <span className="cat-start">Start quiz</span>
           </button>
         ))}
       </div>
