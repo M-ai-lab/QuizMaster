@@ -94,7 +94,7 @@ export default function Login() {
           <div className="google-login">
             <button
               type="button"
-              className="btn"
+              className="btn google-btn"
               onClick={handleGoogleLogin}
               disabled={busy}
             >

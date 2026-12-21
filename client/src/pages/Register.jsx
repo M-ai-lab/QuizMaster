@@ -50,10 +50,10 @@ export default function Register() {
 
     try {
       googleProvider.setCustomParameters({
-  prompt: 'select_account'
-});
+        prompt: 'select_account'
+      });
 
-const result = await signInWithPopup(auth, googleProvider);
+      const result = await signInWithPopup(auth, googleProvider);
 
       const idToken = await result.user.getIdToken();
 
@@ -120,7 +120,7 @@ const result = await signInWithPopup(auth, googleProvider);
 
           <button
             type="button"
-            className="btn"
+            className="btn google-btn"
             onClick={handleGoogleRegister}
             disabled={busy}
           >

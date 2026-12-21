@@ -364,3 +364,19 @@ th { font-size: 12px; }
   opacity: 1 !important;
   cursor: default;
 }
+/* Google Authentication Button - Login and Register */
+
+.google-btn {
+  width: 100%;
+  background-color: #4B7A7C !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.google-btn:hover {
+  background-color: #3F6D6F !important;
+}
